@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Pixel Lab — Visions Into Pixels</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<style>
+  /* ===== Reset & Base ===== */
+  *,*::before,*::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #fff;
+    color: #0B0B0B;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #root { min-height: 100%; }
+
+  /* ===== Hero shell ===== */
+  .hero {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #F7F8FA;
+  }
+
+  /* Layer 1 — video pair */
+  .video-stage { position: absolute; inset: 0; z-index: 0; }
+  .video-stage video {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: opacity 0.8s ease-in-out;
+    will-change: opacity;
+  }
+
+  /* Layer 2 — readability gradient */
+  .veil {
+    position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(
+      to right,
+      rgba(255,255,255,0)    0%,
+      rgba(255,255,255,0.15) 25%,
+      rgba(255,255,255,0.55) 50%,
+      rgba(255,255,255,0.85) 75%,
+      rgba(255,255,255,0.92) 100%
+    );
+    pointer-events: none;
+  }
+
+  /* Layer 3 — hero content */
+  .hero-content {
+    position: relative; z-index: 2;
+    display: flex; align-items: flex-start; justify-content: flex-end;
+    height: 100%;
+    padding-left: clamp(24px, 4vw, 64px);
+    padding-right: clamp(32px, 8vw, 120px);
+    padding-top: clamp(120px, 18vh, 200px);
+  }
+  .hero-inner { max-width: 560px; }
+
+  /* Entry animation */
+  .reveal {
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 0.8s cubic-bezier(0.23,1,0.32,1),
+                transform 0.8s cubic-bezier(0.23,1,0.32,1);
+  }
+  .reveal.is-in { opacity: 1; transform: translateY(0); }
+
+  /* Tag pill */
+  .pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    border: 1px solid #E4E7EC;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border-radius: 999px; padding: 6px 16px;
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    color: rgba(11,11,11,0.4);
+  }
+  .pill .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #009DC4; box-shadow: 0 0 8px rgba(0,157,196,0.25);
+  }
+
+  /* Headline */
+  .headline {
+    margin: 24px 0 0;
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(2.4rem, 5.5vw, 3.6rem);
+    line-height: 1.08; letter-spacing: -0.5px; color: #0B0B0B;
+  }
+  .headline .accent { color: #009DC4; }
+
+  /* Subtext */
+  .subtext {
+    margin: 20px 0 0;
+    font-family: 'DM Sans', sans-serif; font-weight: 400;
+    font-size: clamp(14px, 1.8vw, 16px); line-height: 1.7;
+    color: rgba(11,11,11,0.4); max-width: 420px;
+  }
+
+  /* Buttons */
+  .ctas { margin-top: 32px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    border-radius: 8px; padding: 13px 30px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; line-height: 1;
+    cursor: pointer; border: 1px solid transparent; text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease,
+                border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+  .btn-primary { background: #009DC4; color: #fff; font-weight: 600; }
+  .btn-primary:hover {
+    background: #007A9A; transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,157,196,0.25);
+  }
+  .btn-primary .arrow { width: 14px; height: 14px; transition: transform 0.2s ease; }
+  .btn-primary:hover .arrow { transform: translateX(3px); }
+  .btn-secondary {
+    background: rgba(255,255,255,0.6); backdrop-filter: blur(6px);
+    border: 1px solid #E4E7EC; color: rgba(11,11,11,0.8); font-weight: 500;
+  }
+  .btn-secondary:hover { border-color: #009DC4; color: #0B0B0B; }
+
+  /* Scroll indicator */
+  .scroll-indicator {
+    position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+    z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .scroll-indicator .label {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 2px; color: rgba(11,11,11,0.2);
+  }
+  .scroll-track { position: relative; width: 1px; height: 24px; background: #E4E7EC; overflow: hidden; }
+  .scroll-dot {
+    position: absolute; left: 0; top: 0; width: 1px; height: 8px;
+    background: #009DC4; animation: scrollDot 1.8s ease-in-out infinite;
+  }
+  @keyframes scrollDot {
+    0%   { transform: translateY(-100%); }
+    50%  { transform: translateY(200%); }
+    100% { transform: translateY(-100%); }
+  }
+
+  /* ===== Navigation ===== */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.4s ease, backdrop-filter 0.4s ease, border-color 0.4s ease;
+    background: transparent; border-bottom: 1px solid transparent;
+  }
+  .nav.is-scrolled {
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom-color: #E4E7EC;
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0B0B0B; }
+  .nav-logo img { height: 44px; width: auto; object-fit: contain; display: block; }
+  .nav-links {
+    display: flex; align-items: center; gap: 4px;
+    margin-left: auto; margin-right: 16px;
+  }
+  .nav-links a {
+    font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 13px;
+    color: rgba(11,11,11,0.6); text-decoration: none;
+    padding: 7px 16px; border-radius: 8px;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .nav-links a:hover { color: #0B0B0B; background: rgba(11,11,11,0.05); }
+  .nav-cta {
+    background: #009DC4; color: #fff;
+    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 13px;
+    padding: 9px 22px; border-radius: 8px; text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  .nav-cta:hover { background: #007A9A; transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,157,196,0.25); }
+
+  /* Hamburger */
+  .hamburger {
+    display: none; width: 40px; height: 40px;
+    border: none; background: transparent; cursor: pointer;
+    padding: 10px; margin-left: auto;
+  }
+  .hamburger .bar {
+    display: block; width: 20px; height: 1.5px; background: #0B0B0B;
+    margin: 4px auto;
+    transition: transform 0.35s cubic-bezier(0.23,1,0.32,1), opacity 0.35s ease;
+    transform-origin: center;
+  }
+  .hamburger.is-open .bar:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
+  .hamburger.is-open .bar:nth-child(2) { opacity: 0; }
+  .hamburger.is-open .bar:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+
+  /* Mobile dropdown */
+  .mobile-menu {
+    position: fixed; top: 72px; left: 0; right: 0; z-index: 99;
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid #E4E7EC;
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.23,1,0.32,1);
+  }
+  .mobile-menu.is-open { max-height: 420px; }
+  .mobile-menu-inner { display: flex; flex-direction: column; padding: 16px 24px 24px; gap: 4px; }
+  .mobile-menu a, .mobile-menu .nav-cta {
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 0.45s cubic-bezier(0.23,1,0.32,1),
+                transform 0.45s cubic-bezier(0.23,1,0.32,1);
+  }
+  .mobile-menu.is-open a,
+  .mobile-menu.is-open .nav-cta { opacity: 1; transform: translateY(0); }
+  .mobile-menu a {
+    font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 16px;
+    color: #0B0B0B; text-decoration: none;
+    padding: 12px 4px; border-bottom: 1px solid #E4E7EC;
+  }
+  .mobile-menu .nav-cta { margin-top: 12px; text-align: center; }
+
+  /* ===== Shared section styles ===== */
+  .section-wrap {
+    padding: 100px clamp(24px, 6vw, 80px);
+  }
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+  .section-header { text-align: center; margin-bottom: 56px; }
+  .section-label {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 2.5px; color: #009DC4;
+    margin-bottom: 0;
+  }
+  .section-label .sq {
+    width: 8px; height: 8px; background: #009DC4; border-radius: 2px; flex-shrink: 0;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    color: #0B0B0B; margin: 16px 0 0; letter-spacing: -0.5px;
+  }
+  .section-sub {
+    font-family: 'DM Sans', sans-serif; font-weight: 400;
+    font-size: 15px; line-height: 1.7; color: rgba(11,11,11,0.4);
+    max-width: 500px; margin: 14px auto 0;
+  }
+
+  /* Scroll-triggered animation */
+  .fade-up {
+    opacity: 0; transform: translateY(22px);
+    transition: opacity 0.7s cubic-bezier(0.23,1,0.32,1),
+                transform 0.7s cubic-bezier(0.23,1,0.32,1);
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* ===== Section 1 — Services ===== */
+  #services { background: #fff; }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .services-grid .service-card:first-child {
+    grid-column: 1 / -1;
+  }
+  .service-card {
+    border: 1px solid #E4E7EC;
+    border-radius: 14px; background: #fff;
+    overflow: hidden; cursor: pointer;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  }
+  .service-card:hover {
+    border-color: #009DC4;
+    box-shadow: 0 8px 32px rgba(0,157,196,0.15);
+    transform: translateY(-4px);
+  }
+  .service-card img {
+    width: 100%; aspect-ratio: 16/9; object-fit: cover;
+    display: block; border-radius: 14px 14px 0 0;
+  }
+  .service-card-body { padding: 28px; }
+  .service-card-body h3 {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px;
+    color: #0B0B0B; margin: 0;
+  }
+  .service-card-body p {
+    font-family: 'DM Sans', sans-serif; font-weight: 400; font-size: 14px;
+    line-height: 1.65; color: rgba(11,11,11,0.4);
+    margin: 10px 0 0;
+  }
+  .service-learn {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 13px;
+    color: #009DC4; margin-top: 16px; text-decoration: none;
+    transition: gap 0.2s ease;
+  }
+  .service-learn:hover { gap: 10px; }
+  .service-learn .learn-arrow { transition: transform 0.2s ease; display: inline-block; }
+  .service-learn:hover .learn-arrow { transform: translateX(4px); }
+
+  /* ===== Section 2 — Stats ===== */
+  #stats {
+    background: #0B0B0B;
+    padding: 64px clamp(24px, 6vw, 80px);
+    position: relative; overflow: hidden;
+  }
+  #stats canvas {
+    position: absolute; inset: 0; z-index: 0;
+    pointer-events: none;
+  }
+  .stats-grid {
+    position: relative; z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 32px; max-width: 1100px; margin: 0 auto;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    color: #009DC4; display: block; line-height: 1;
+  }
+  .stat-label {
+    font-family: 'DM Sans', sans-serif; font-weight: 400; font-size: 13px;
+    color: rgba(255,255,255,0.4); display: block; margin-top: 10px;
+  }
+
+  /* ===== Section 3 — About ===== */
+  #about { background: #fff; }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center;
+  }
+  .about-text .section-label { justify-content: flex-start; }
+  .about-title {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    line-height: 1.15; color: #0B0B0B; margin: 16px 0 0; letter-spacing: -0.5px;
+  }
+  .about-title .accent { color: #009DC4; }
+  .about-p {
+    font-family: 'DM Sans', sans-serif; font-weight: 400; font-size: 15px;
+    line-height: 1.75; color: rgba(11,11,11,0.4); margin: 20px 0 0;
+  }
+  .about-visual {
+    aspect-ratio: 1; border-radius: 16px;
+    background: #F7F8FA; border: 1px solid #E4E7EC;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .mosaic-wrap {
+    width: 70%; aspect-ratio: 1;
+    display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px;
+  }
+  .mosaic-cell {
+    border-radius: 2px;
+    aspect-ratio: 1;
+  }
+  .pixel-dots {
+    position: absolute; top: 16px; right: 16px;
+    display: grid; grid-template-columns: repeat(5,1fr); gap: 4px;
+  }
+  .pixel-dot {
+    width: 4px; height: 4px; border-radius: 1px;
+  }
+
+  /* ===== Section 4 — Process ===== */
+  #process { background: #F7F8FA; }
+  .process-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  .process-card {
+    background: #fff; border: 1px solid #E4E7EC;
+    border-radius: 14px; padding: 28px;
+  }
+  .process-num {
+    font-family: 'DM Mono', monospace; font-weight: 700; font-size: 28px;
+    color: #009DC4; opacity: 0.5; display: block;
+  }
+  .process-card h4 {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px;
+    color: #0B0B0B; margin: 14px 0 0;
+  }
+  .process-card p {
+    font-family: 'DM Sans', sans-serif; font-weight: 400; font-size: 13px;
+    line-height: 1.65; color: rgba(11,11,11,0.4); margin: 10px 0 0;
+  }
+
+  /* ===== Section 5 — CTA ===== */
+  #cta-section { background: #fff; padding: 100px clamp(24px, 6vw, 80px); }
+  .cta-box {
+    max-width: 800px; margin: 0 auto;
+    border-radius: 20px; background: #0B0B0B;
+    padding: 64px 40px; position: relative; overflow: hidden;
+    text-align: center;
+  }
+  #cta-section canvas {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  }
+  .cta-inner { position: relative; z-index: 2; }
+  .cta-box .section-label { justify-content: center; color: #009DC4; }
+  .cta-box .section-label .sq { background: #009DC4; }
+  .cta-title {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    color: #fff; margin: 16px 0 0; line-height: 1.1; letter-spacing: -0.5px;
+  }
+  .cta-title .accent { color: #009DC4; }
+  .cta-sub {
+    font-family: 'DM Sans', sans-serif; font-weight: 400; font-size: 15px;
+    line-height: 1.7; color: rgba(255,255,255,0.4);
+    max-width: 420px; margin: 16px auto 0;
+  }
+  .cta-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: #009DC4; color: #fff;
+    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 14px;
+    padding: 14px 32px; border-radius: 8px; text-decoration: none;
+    margin-top: 32px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  .cta-btn:hover {
+    background: #007A9A; transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,157,196,0.35);
+  }
+
+  /* ===== Section 6 — Footer ===== */
+  #footer {
+    background: #F7F8FA; border-top: 1px solid #E4E7EC;
+    padding: 40px 24px 32px;
+  }
+  .footer-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 20px;
+  }
+  .footer-logo { display: flex; align-items: center; gap: 10px; }
+  .footer-logo img { height: 36px; width: auto; object-fit: contain; }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a {
+    font-family: 'DM Sans', sans-serif; font-size: 12px;
+    color: rgba(11,11,11,0.4); text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .footer-links a:hover { color: #0B0B0B; }
+  .footer-copy {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    color: rgba(11,11,11,0.2);
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 768px) {
+    /* Hero mobile */
+    .nav-links { display: none; }
+    .nav > .nav-cta { display: none; }
+    .hamburger { display: block; }
+    .nav-logo img { height: 36px; }
+    .scroll-indicator { display: none; }
+    .veil {
+      background: linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.0) 0%,
+        rgba(255,255,255,0.55) 45%,
+        rgba(255,255,255,0.92) 100%
+      );
+    }
+    .hero-content {
+      align-items: flex-end; justify-content: flex-start;
+      padding: 0 clamp(24px, 6vw, 48px) clamp(96px, 14vh, 140px);
+    }
+
+    /* Sections mobile */
+    .section-wrap { padding: 64px clamp(20px, 5vw, 40px); }
+    #cta-section { padding: 64px clamp(20px, 5vw, 40px); }
+    .cta-box { padding: 48px 24px; }
+
+    /* Services */
+    .services-grid { grid-template-columns: 1fr; }
+    .services-grid .service-card:first-child { grid-column: auto; }
+
+    /* About */
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+
+    /* Footer */
+    .footer-inner { flex-direction: column; align-items: center; text-align: center; }
+    .footer-links { flex-wrap: wrap; justify-content: center; }
+  }
+
+  @media (max-width: 480px) {
+    .process-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" data-presets="env,react">
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+const VIDEO_SRC = "assets/hero-flask.mp4";
+const CROSSFADE_LEAD = 0.8;
+
+/* =========================================================
+   Pixel Particle Canvas
+   Square "pixel" particles that gently repel from cursor.
+   ========================================================= */
+function PixelCanvas({ count = 80, color = "0,157,196", opacity = 0.3 }) {
+  const canvasRef = useRef(null);
+  const mouse = useRef({ x: -999, y: -999 });
+  const particles = useRef([]);
+  const rafRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+
+    const resize = () => {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      initParticles();
+    };
+
+    const initParticles = () => {
+      particles.current = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        size: Math.random() * 3 + 2,
+        alpha: Math.random() * 0.5 + 0.15,
+      }));
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.current.forEach(p => {
+        // Mouse repel
+        const dx = p.x - mouse.current.x;
+        const dy = p.y - mouse.current.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 100 && dist > 0) {
+          const force = (100 - dist) / 100;
+          p.vx += (dx / dist) * force * 0.6;
+          p.vy += (dy / dist) * force * 0.6;
+        }
+        // Velocity decay
+        p.vx *= 0.97;
+        p.vy *= 0.97;
+        p.x += p.vx;
+        p.y += p.vy;
+        // Wrap edges
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+        // Draw square pixel
+        ctx.fillStyle = `rgba(${color},${p.alpha * opacity})`;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      });
+      rafRef.current = requestAnimationFrame(draw);
+    };
+
+    const onMouseMove = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    };
+
+    resize();
+    draw();
+    window.addEventListener("resize", resize);
+    canvas.parentElement.addEventListener("mousemove", onMouseMove);
+
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      window.removeEventListener("resize", resize);
+      canvas.parentElement?.removeEventListener("mousemove", onMouseMove);
+    };
+  }, [count, color, opacity]);
+
+  return <canvas ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0, pointerEvents: "none" }} />;
+}
+
+/* =========================================================
+   useScrollReveal — IntersectionObserver fade-up
+   ========================================================= */
+function useScrollReveal(options = {}) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setVisible(true); obs.disconnect(); }
+    }, { threshold: 0.1, ...options });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  return [ref, visible];
+}
+
+/* =========================================================
+   CrossfadeVideo
+   ========================================================= */
+function CrossfadeVideo({ src }) {
+  const refA = useRef(null);
+  const refB = useRef(null);
+  const [active, setActive] = useState("A");
+  const transitioningRef = useRef(false);
+
+  const handleTimeUpdate = useCallback((which) => () => {
+    if (which !== active) return;
+    if (transitioningRef.current) return;
+    const cur = which === "A" ? refA.current : refB.current;
+    const nxt = which === "A" ? refB.current : refA.current;
+    if (!cur || !nxt || !cur.duration || isNaN(cur.duration)) return;
+    if (cur.currentTime >= cur.duration - CROSSFADE_LEAD) {
+      transitioningRef.current = true;
+      try {
+        nxt.currentTime = 0;
+        const p = nxt.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } catch(e) {}
+      setActive(which === "A" ? "B" : "A");
+    }
+  }, [active]);
+
+  const handleEnded = useCallback((which) => () => {
+    const v = which === "A" ? refA.current : refB.current;
+    if (!v) return;
+    try { v.pause(); v.currentTime = 0; } catch(e) {}
+    transitioningRef.current = false;
+  }, []);
+
+  useEffect(() => {
+    const a = refA.current;
+    if (!a) return;
+    const p = a.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+  }, []);
+
+  return (
+    <div className="video-stage" aria-hidden="true">
+      <video ref={refA} src={src} muted playsInline autoPlay loop={false} preload="auto"
+        style={{ opacity: active === "A" ? 1 : 0 }}
+        onTimeUpdate={handleTimeUpdate("A")} onEnded={handleEnded("A")} />
+      <video ref={refB} src={src} muted playsInline preload="auto" loop={false}
+        style={{ opacity: active === "B" ? 1 : 0 }}
+        onTimeUpdate={handleTimeUpdate("B")} onEnded={handleEnded("B")} />
+    </div>
+  );
+}
+
+/* =========================================================
+   Nav
+   ========================================================= */
+function Nav() {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 50);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const links = ["Services", "Work", "About", "Contact"];
+
+  return (
+    <React.Fragment>
+      <nav className={"nav" + (scrolled ? " is-scrolled" : "")}>
+        <a className="nav-logo" href="#" aria-label="Pixel Lab — home">
+          <img src="assets/logo.png" alt="Pixel Lab" />
+        </a>
+        <div className="nav-links">
+          {links.map(l => <a key={l} href={"#" + l.toLowerCase()}>{l}</a>)}
+        </div>
+        <a className="nav-cta" href="#contact">Get a Quote</a>
+        <button
+          className={"hamburger" + (menuOpen ? " is-open" : "")}
+          aria-label="Toggle menu" aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(o => !o)}>
+          <span className="bar"/><span className="bar"/><span className="bar"/>
+        </button>
+      </nav>
+      <div className={"mobile-menu" + (menuOpen ? " is-open" : "")}>
+        <div className="mobile-menu-inner">
+          {links.map((l, i) => (
+            <a key={l} href={"#" + l.toLowerCase()}
+              style={{ transitionDelay: (menuOpen ? i * 50 + 80 : 0) + "ms" }}
+              onClick={() => setMenuOpen(false)}>{l}</a>
+          ))}
+          <a className="nav-cta" href="#contact"
+            style={{ transitionDelay: (menuOpen ? links.length * 50 + 80 : 0) + "ms" }}
+            onClick={() => setMenuOpen(false)}>Get a Quote</a>
+        </div>
+      </div>
+    </React.Fragment>
+  );
+}
+
+/* =========================================================
+   Hero
+   ========================================================= */
+function Hero() {
+  const [shown, setShown] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setShown(true), 120); return () => clearTimeout(t); }, []);
+  const rev = (delay) => ({ transitionDelay: shown ? delay + "ms" : "0ms" });
+
+  return (
+    <section className="hero" id="home">
+      <CrossfadeVideo src={VIDEO_SRC} />
+      <div className="veil" />
+      <div className="hero-content">
+        <div className="hero-inner">
+          <div className={"pill reveal" + (shown ? " is-in" : "")} style={rev(200)}>
+            <span className="dot" /><span>Visions Into Pixels</span>
+          </div>
+          <h1 className={"headline reveal" + (shown ? " is-in" : "")} style={rev(350)}>
+            Visions into<br /><span className="accent">Pixels</span>
+          </h1>
+          <p className={"subtext reveal" + (shown ? " is-in" : "")} style={rev(500)}>
+            Aerial vision. Digital precision. Brand strategy that moves audiences and drives measurable results.
+          </p>
+          <div className={"ctas reveal" + (shown ? " is-in" : "")} style={rev(650)}>
+            <a className="btn btn-primary" href="#services">
+              Our Services
+              <svg className="arrow" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M2 7H12M12 7L7.5 2.5M12 7L7.5 11.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </a>
+            <a className="btn btn-secondary" href="#work">View Our Work</a>
+          </div>
+        </div>
+      </div>
+      <div className={"scroll-indicator reveal" + (shown ? " is-in" : "")} style={rev(900)}>
+        <span className="label">Scroll</span>
+        <div className="scroll-track"><span className="scroll-dot" /></div>
+      </div>
+    </section>
+  );
+}
+
+/* =========================================================
+   Section 1 — Services
+   ========================================================= */
+const SERVICES = [
+  {
+    id: "drone",
+    name: "Drone & Aerial Photography",
+    img: "assets/service-drone.jpeg",
+    desc: "Breathtaking perspectives meet cutting-edge technology. Our skilled drone pilots capture stunning aerial imagery that elevates your visual storytelling beyond limits.",
+  },
+  {
+    id: "web",
+    name: "Web Design",
+    img: "assets/service-webdesign.jpeg",
+    desc: "Where innovation meets aesthetics and every pixel tells a story. Immersive, visually stunning web experiences that fuse design and functionality.",
+  },
+  {
+    id: "branding",
+    name: "Branding",
+    img: "assets/service-branding.jpeg",
+    desc: "We transform businesses into unforgettable brands. Strategic identity systems — from logo to full visual language — that resonate with your audience.",
+  },
+  {
+    id: "social",
+    name: "Social Media Marketing",
+    img: "assets/service-social.jpeg",
+    desc: "We leverage the power of social media to propel your brand into the spotlight. Strategy-driven content that enhances presence, engages audiences, and drives results.",
+  },
+  {
+    id: "ppc",
+    name: "Paid Advertising (PPC)",
+    img: "assets/service-ppc.jpeg",
+    desc: "Unlock the full potential of paid advertising. We maximize visibility, drive targeted traffic, and elevate your message above the competition.",
+  },
+];
+
+function ServiceCard({ service, index, gridRef }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setVisible(true); obs.disconnect(); }
+    }, { threshold: 0.1 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref}
+      className={"service-card fade-up" + (visible ? " visible" : "")}
+      style={{ transitionDelay: visible ? index * 80 + "ms" : "0ms" }}>
+      <img src={service.img} alt={service.name} loading="lazy" />
+      <div className="service-card-body">
+        <h3>{service.name}</h3>
+        <p>{service.desc}</p>
+        <a className="service-learn" href={`#${service.id}`}>
+          Learn more <span className="learn-arrow">→</span>
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function Services() {
+  const [headerRef, headerVisible] = useScrollReveal();
+  return (
+    <section className="section-wrap" id="services" style={{ background: "#fff" }}>
+      <div className="section-inner">
+        <div ref={headerRef} className={"section-header fade-up" + (headerVisible ? " visible" : "")}>
+          <div className="section-label"><span className="sq"/><span>What We Do</span></div>
+          <h2 className="section-title">Services built for impact</h2>
+          <p className="section-sub">From sky-high footage to pixel-perfect websites, we cover the full creative spectrum.</p>
+        </div>
+        <div className="services-grid">
+          {SERVICES.map((s, i) => <ServiceCard key={s.id} service={s} index={i} />)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* =========================================================
+   Section 2 — Stats
+   ========================================================= */
+const STATS = [
+  { num: "150+", label: "Projects Delivered" },
+  { num: "40+",  label: "Active Clients" },
+  { num: "5M+",  label: "Ad Impressions" },
+  { num: "98%",  label: "Client Retention" },
+];
+
+function Stats() {
+  return (
+    <section id="work" style={{ position: "relative", overflow: "hidden", background: "#0B0B0B", padding: "64px clamp(24px, 6vw, 80px)" }}>
+      <PixelCanvas count={80} color="0,157,196" opacity={0.25} />
+      <div className="stats-grid">
+        {STATS.map((s, i) => <StatItem key={s.label} stat={s} index={i} />)}
+      </div>
+    </section>
+  );
+}
+
+function StatItem({ stat, index }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setVisible(true); obs.disconnect(); }
+    }, { threshold: 0.1 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref}
+      className={"fade-up" + (visible ? " visible" : "")}
+      style={{ transitionDelay: visible ? index * 100 + "ms" : "0ms", textAlign: "center" }}>
+      <span className="stat-num">{stat.num}</span>
+      <span className="stat-label">{stat.label}</span>
+    </div>
+  );
+}
+
+/* =========================================================
+   Section 3 — About
+   Generative mosaic + pixel dots
+   ========================================================= */
+function MosaicCell({ color }) {
+  return <div className="mosaic-cell" style={{ background: color }} />;
+}
+
+function AboutVisual() {
+  const cells = useMemo(() => {
+    return Array.from({ length: 100 }, (_, i) => {
+      const r = Math.random();
+      if (r < 0.12) return `rgba(0,157,196,${(Math.random() * 0.5 + 0.5).toFixed(2)})`;
+      if (r < 0.30) return "rgba(0,157,196,0.10)";
+      return "#F0F2F5";
+    });
+  }, []);
+
+  const dots = useMemo(() => Array.from({ length: 25 }, (_, i) => {
+    const r = Math.random();
+    return r < 0.4 ? "#009DC4" : "#E4E7EC";
+  }), []);
+
+  const [blinking, setBlinking] = useState(() => dots.map(() => false));
+
+  useEffect(() => {
+    const tick = () => {
+      setBlinking(prev => prev.map(() => Math.random() < 0.15));
+    };
+    const id = setInterval(tick, 800);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div className="about-visual">
+      <div className="mosaic-wrap">
+        {cells.map((c, i) => <MosaicCell key={i} color={c} />)}
+      </div>
+      <div className="pixel-dots">
+        {dots.map((c, i) => (
+          <div key={i} className="pixel-dot" style={{
+            background: c,
+            opacity: blinking[i] && c === "#009DC4" ? 0.3 : 1,
+            transition: "opacity 0.4s ease",
+          }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function About() {
+  const [textRef, textVisible] = useScrollReveal();
+  const [visRef, visVisible] = useScrollReveal();
+  return (
+    <section className="section-wrap" id="about">
+      <div className="section-inner">
+        <div className="about-grid">
+          <div ref={textRef} className={"about-text fade-up" + (textVisible ? " visible" : "")}>
+            <div className="section-label" style={{ justifyContent: "flex-start" }}>
+              <span className="sq" /><span>About Us</span>
+            </div>
+            <h2 className="about-title">
+              Small team.<br /><span className="accent">Big pixels.</span>
+            </h2>
+            <p className="about-p">
+              We're a boutique creative agency at the intersection of technology and storytelling. Every project starts with strategy, lives in design, and launches with measurable impact.
+            </p>
+            <p className="about-p">
+              From drone flights over the Atacama to PPC campaigns that triple your ROAS — if it involves pixels, we're in.
+            </p>
+          </div>
+          <div ref={visRef} className={"fade-up" + (visVisible ? " visible" : "")} style={{ transitionDelay: "120ms" }}>
+            <AboutVisual />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* =========================================================
+   Section 4 — Process
+   ========================================================= */
+const STEPS = [
+  { num: "01", title: "Discover", desc: "We listen, research, and understand your brand, audience, and goals." },
+  { num: "02", title: "Design",   desc: "Concepts take shape — wireframes, mood boards, storyboards, brand direction." },
+  { num: "03", title: "Build",    desc: "From code to camera, we craft every deliverable with precision." },
+  { num: "04", title: "Launch & Scale", desc: "Go live with confidence. We measure, optimize, and grow with you." },
+];
+
+function Process() {
+  const [headerRef, headerVisible] = useScrollReveal();
+  return (
+    <section className="section-wrap" id="process" style={{ background: "#F7F8FA" }}>
+      <div className="section-inner">
+        <div ref={headerRef} className={"section-header fade-up" + (headerVisible ? " visible" : "")}>
+          <div className="section-label"><span className="sq"/><span>How We Work</span></div>
+          <h2 className="section-title">Pixel-perfect process</h2>
+        </div>
+        <div className="process-grid">
+          {STEPS.map((s, i) => <ProcessCard key={s.num} step={s} index={i} />)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ProcessCard({ step, index }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setVisible(true); obs.disconnect(); }
+    }, { threshold: 0.1 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref}
+      className={"process-card fade-up" + (visible ? " visible" : "")}
+      style={{ transitionDelay: visible ? index * 100 + "ms" : "0ms" }}>
+      <span className="process-num">{step.num}</span>
+      <h4>{step.title}</h4>
+      <p>{step.desc}</p>
+    </div>
+  );
+}
+
+/* =========================================================
+   Section 5 — CTA
+   ========================================================= */
+function CTA() {
+  const [ref, visible] = useScrollReveal();
+  return (
+    <section id="contact" style={{ background: "#fff", padding: "100px clamp(24px, 6vw, 80px)" }}>
+      <div ref={ref} className={"cta-box fade-up" + (visible ? " visible" : "")}>
+        <PixelCanvas count={60} color="0,157,196" opacity={0.3} />
+        <div className="cta-inner">
+          <div className="section-label" style={{ justifyContent: "center" }}>
+            <span className="sq"/><span>Ready?</span>
+          </div>
+          <h2 className="cta-title">
+            Let's build something<br /><span className="accent">extraordinary</span>
+          </h2>
+          <p className="cta-sub">
+            Tell us about your project. We'll respond within 24 hours with a tailored proposal.
+          </p>
+          <a className="cta-btn" href="mailto:hello@pixellab.com">
+            Start a Conversation →
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* =========================================================
+   Section 6 — Footer
+   ========================================================= */
+function Footer() {
+  const links = ["Services", "Work", "About", "Contact"];
+  return (
+    <footer id="footer" style={{ background: "#F7F8FA", borderTop: "1px solid #E4E7EC", padding: "40px 24px 32px" }}>
+      <div className="footer-inner">
+        <div className="footer-logo">
+          <img src="assets/logo.png" alt="Pixel Lab" />
+        </div>
+        <nav className="footer-links">
+          {links.map(l => <a key={l} href={"#" + l.toLowerCase()}>{l}</a>)}
+        </nav>
+        <span className="footer-copy">© 2026 Pixel Lab</span>
+      </div>
+    </footer>
+  );
+}
+
+/* =========================================================
+   App
+   ========================================================= */
+function App() {
+  return (
+    <React.Fragment>
+      <Nav />
+      <Hero />
+      <Services />
+      <Stats />
+      <About />
+      <Process />
+      <CTA />
+      <Footer />
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
